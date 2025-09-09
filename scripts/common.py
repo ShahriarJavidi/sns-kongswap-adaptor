@@ -57,7 +57,7 @@ def get_project_paths():
             
     else:
         # Local development
-        PROJECT_DIR = Path.home() / "sns-kongswap-adaptor"
+        PROJECT_DIR = Path.home() / "sns-kongswap-adaptor-forked"
         IC_DIR = Path.home() / "ic"
     
     WASM_DIR = PROJECT_DIR / "target" / "wasm32-unknown-unknown" / "release"
