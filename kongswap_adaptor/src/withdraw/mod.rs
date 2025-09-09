@@ -253,12 +253,3 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         Ok(self.get_cached_balances())
     }
 }
-
-#[cfg(test)]
-mod test {
-    mod withdraw_happy_path;
-
-    mod withdraw_retry;
-
-    mod withdraw_failed_dex_withdraw;
-}

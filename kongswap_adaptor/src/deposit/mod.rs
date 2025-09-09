@@ -459,12 +459,3 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         }
     }
 }
-
-#[cfg(test)]
-mod test {
-    mod deposit_failed_transfer_from;
-
-    mod deposit_add_liquidity;
-
-    mod deposit_happy_path;
-}

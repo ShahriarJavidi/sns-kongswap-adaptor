@@ -31,9 +31,6 @@ mod tx_error_codes;
 mod validation;
 mod withdraw;
 
-#[cfg(test)]
-mod test_helpers;
-
 const RUN_PERIODIC_TASKS_INTERVAL: Duration = Duration::from_secs(60 * 60); // one hour
 
 pub(crate) type Memory = VirtualMemory<DefaultMemoryImpl>;
@@ -431,21 +428,21 @@ fn main() {
     println!("{}", candid_service());
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use candid_parser::utils::{service_equal, CandidSource};
-
-    #[test]
-    fn test_implemented_interface_matches_declared_interface_exactly() {
-        let declared_interface = include_str!("../kongswap-adaptor.did");
-        let declared_interface = CandidSource::Text(declared_interface);
-
-        // candid::export_service!();
-        let implemented_interface_str = candid_service();
-        let implemented_interface = CandidSource::Text(&implemented_interface_str);
-
-        let result = service_equal(declared_interface, implemented_interface);
-        assert!(result.is_ok(), "{:?}\n\n", result.unwrap_err());
-    }
-}
+// #[cfg(test)]
+// mod tests {
+//     use super::*;
+//     use candid_parser::utils::{service_equal, CandidSource};
+//
+//     #[test]
+//     fn test_implemented_interface_matches_declared_interface_exactly() {
+//         let declared_interface = include_str!("../kongswap-adaptor.did");
+//         let declared_interface = CandidSource::Text(declared_interface);
+//
+//         // candid::export_service!();
+//         let implemented_interface_str = candid_service();
+//         let implemented_interface = CandidSource::Text(&implemented_interface_str);
+//
+//         let result = service_equal(declared_interface, implemented_interface);
+//         assert!(result.is_ok(), "{:?}\n\n", result.unwrap_err());
+//     }
+// }

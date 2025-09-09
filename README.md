@@ -29,9 +29,3 @@ Debug version:
 ./scripts/build.py --debug
 ```
 
-# Testing
-
-```
-./scripts/test.py
-```
-
