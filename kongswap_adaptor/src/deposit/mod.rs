@@ -9,10 +9,7 @@ use crate::{
     KongSwapAdaptor, KONG_BACKEND_CANISTER_ID,
 };
 use candid::Nat;
-use icrc_ledger_types::{
-    icrc1::{account::Account, transfer::Memo},
-    icrc2::{approve::ApproveArgs, transfer_from::TransferFromArgs},
-};
+use icrc_ledger_types::{icrc1::account::Account, icrc2::approve::ApproveArgs};
 use kongswap_adaptor::{agent::AbstractAgent, audit::OperationContext};
 use sns_treasury_manager::{Error, ErrorKind};
 
@@ -114,6 +111,7 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         Ok((approved_amount_decimals_0, approved_amount_decimals_1))
     }
 
+    /// When a pool already exists, we try to add liquidity to it.
     /// In case of a success, this function returns how much
     /// of each asset (including the transfer fee) is moved out.
     async fn topup_pool(
@@ -191,6 +189,11 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         ))
     }
 
+    /// When a pool already exists, the kongswap backend
+    /// returns an error. The returned error can be one of
+    /// the following two:
+    /// - "LP token {lp_token} already exists"
+    /// - "Pool {lp_token} already exists"
     fn is_pool_already_deployed_error(&self, message: &String) -> bool {
         let lp_toke_symbol = self.lp_token();
 
@@ -202,6 +205,10 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         tolerated_errors.contains(message)
     }
 
+    /// Depositing into the DEX involves several steps:
+    /// 1. Setting the allowances for the DEX canister to spend the tokens.
+    /// 2. As there are no unified "add or top-up" method, we first try to add the pool.
+    /// 3. If the pool already exists, we top-up the pool instead.
     async fn deposit_into_dex(
         &mut self,
         context: &mut OperationContext,
@@ -299,6 +306,11 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         Ok(())
     }
 
+    /// Adding a pool involves first ensuring that both tokens
+    /// are registered with the DEX, and then calling the add_pool
+    /// method on the kongswap backend canister.
+    /// This function requires that the allowances have already been
+    /// given to the DEX canister to spend the tokens.
     async fn add_pool(
         &mut self,
         context: &mut OperationContext,
@@ -351,90 +363,16 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         Ok(())
     }
 
-    async fn transfer_from_owner_impl(
-        &mut self,
-        context: &mut OperationContext,
-        allowance: &ValidatedAllowance,
-    ) -> Result<u64, Error> {
-        let ValidatedAllowance {
-            asset,
-            amount_decimals,
-            owner_account,
-        } = allowance;
-
-        let human_readable = format!(
-            "Calling ICRC2 transfer_from to receive {} from the treasury owner.",
-            asset.symbol()
-        );
-
-        let canister_id = asset.ledger_canister_id();
-        let fee_decimals = asset.ledger_fee_decimals();
-
-        // Upon calling `icrc2_transfer_from` the ledger transfer fee
-        // is deducted from the value approved by the SNS.
-        let received_amount_decimals = amount_decimals.saturating_sub(fee_decimals);
-        let amount = Nat::from(received_amount_decimals);
-
-        let fee_decimals = Nat::from(fee_decimals);
-        let fee = Some(fee_decimals.clone());
-
-        let operation = context.next_operation();
-
-        let request = TransferFromArgs {
-            spender_subaccount: None,
-            from: *owner_account,
-            to: Account {
-                owner: self.id,
-                subaccount: None,
-            },
-            fee,
-            amount,
-            created_at_time: None,
-            memo: Some(Memo::from(Vec::<u8>::from(operation))),
-        };
-
-        self.emit_transaction(operation, canister_id, request, human_readable)
-            .await?;
-
-        self.add_manager_balance(allowance.asset, *amount_decimals);
-        // When calling `icrc2_transfer_from`, the manager pays the
-        // transfer fee.
-        self.charge_fee(allowance.asset);
-
-        Ok(received_amount_decimals)
-    }
-
-    async fn transfer_from_owner(
-        &mut self,
-        context: &mut OperationContext,
-        mut allowance_0: ValidatedAllowance,
-        mut allowance_1: ValidatedAllowance,
-    ) -> Result<(ValidatedAllowance, ValidatedAllowance), Error> {
-        // Fail early if at least one of the allowances fails.
-        let received_amount_decimals_0 =
-            self.transfer_from_owner_impl(context, &allowance_0).await?;
-
-        let received_amount_decimals_1 =
-            self.transfer_from_owner_impl(context, &allowance_1).await?;
-
-        allowance_0.amount_decimals = received_amount_decimals_0;
-
-        allowance_1.amount_decimals = received_amount_decimals_1;
-
-        Ok((allowance_0, allowance_1))
-    }
-
+    // For the ICP-Ninja example, we change the flow
+    // from icrc2_approve + icrc2_transfer_from to icrc1_transfer.
     pub async fn deposit_impl(
         &mut self,
         context: &mut OperationContext,
         allowance_0: ValidatedAllowance,
         allowance_1: ValidatedAllowance,
     ) -> Result<ValidatedBalances, Vec<Error>> {
-        // Transfer for the assets SNS has gave approval
-        let (allowance_0, allowance_1) = self
-            .transfer_from_owner(context, allowance_0, allowance_1)
-            .await
-            .map_err(|err| vec![err])?;
+        self.add_manager_balance(allowance_0.asset, allowance_0.amount_decimals);
+        self.add_manager_balance(allowance_1.asset, allowance_1.amount_decimals);
 
         let deposit_into_dex_result = self
             .deposit_into_dex(context, allowance_0, allowance_1)

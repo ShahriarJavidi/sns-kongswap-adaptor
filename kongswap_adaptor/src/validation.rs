@@ -19,6 +19,13 @@ pub(crate) struct ValidatedTreasuryManagerInit {
     pub allowance_1: ValidatedAllowance,
 }
 
+/// This function validates that the provided assets are suitable for use with the KongSwapAdaptor.
+/// This is done by checking that:
+/// 1. Exactly two assets are provided.
+/// 2. One of the assets represents ICP tokens (asset_1).
+/// 3. The other asset dis our SNS token (asset_0).
+/// 4. The ledger_canister_id of the ICP asset is the ICP ledger canister ID.
+/// 5. The ledger_canister_id of the SNS token asset is NOT the ICP ledger canister ID.
 pub(crate) fn validate_assets(
     mut assets: Vec<ValidatedAsset>,
 ) -> Result<(ValidatedAsset, ValidatedAsset), String> {
@@ -69,6 +76,12 @@ pub(crate) fn validate_assets(
     Ok((asset_0, asset_1))
 }
 
+/// Validates that exactly two allowances are provided, and that their assets are valid.
+/// Returns the validated allowances if successful, or an error message if validation fails.
+/// An allowance is valid if:
+/// 1. Its asset is valid (see `ValidatedAsset`).
+/// 2. Its amount_decimals can be converted to u64.
+/// 3. Its owner_account is valid (see `account_into_icrc1_account`).
 pub(crate) fn validate_allowances(
     mut allowances: Vec<Allowance>,
 ) -> Result<(ValidatedAllowance, ValidatedAllowance), String> {
@@ -123,17 +136,7 @@ impl TryFrom<Allowance> for ValidatedAllowance {
         let mut problems = vec![];
 
         let asset = match ValidatedAsset::try_from(asset) {
-            Ok(asset) => {
-                let ledger_fee_decimals = asset.ledger_fee_decimals();
-                if amount_decimals.clone() / Nat::from(10_u64) < ledger_fee_decimals {
-                    problems.push(format!(
-                        "Allowance amount must be at least 10 * ledger fee; \
-                         got amount: {}, expected fee: {}",
-                        amount_decimals, ledger_fee_decimals
-                    ));
-                }
-                Some(asset)
-            }
+            Ok(asset) => Some(asset),
             Err(err) => {
                 problems.push(err);
                 None

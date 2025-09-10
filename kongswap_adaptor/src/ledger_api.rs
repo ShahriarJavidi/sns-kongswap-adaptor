@@ -1,3 +1,5 @@
+/// Implements functions to interact with the ledger canisters to get balances
+/// and return remaining assets to the owner accounts.
 use crate::{
     balances::Party,
     state::KongSwapAdaptor,

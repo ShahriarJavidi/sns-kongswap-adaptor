@@ -1,3 +1,5 @@
+/// Logged versions of saturating arithmetic operations.
+/// These functions perform the operations and log an error message if an overflow or underflow occurs.
 use crate::log_err;
 
 pub(crate) fn logged_saturating_add(a: u64, b: u64) -> u64 {

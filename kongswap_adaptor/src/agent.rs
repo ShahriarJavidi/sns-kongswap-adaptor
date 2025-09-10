@@ -11,6 +11,9 @@ use std::fmt::Debug;
 
 pub(crate) const EXTERNAL_CALL_TIMEOUT_SECONDS: u32 = 15 * 60; // A time out of 15 minutes for requests.
 
+/// This trait represents a request that can be sent to a canister.
+/// It defines the method name, payload, response type, and how to extract
+/// a transaction witness from the response.
 pub trait Request: Send {
     fn method(&self) -> &'static str;
     fn payload(&self) -> Result<Vec<u8>, candid::Error>;
@@ -29,6 +32,9 @@ pub trait Request: Send {
     ) -> Result<(TransactionWitness, Self::Ok), String>;
 }
 
+/// An abstract agent that can make calls to canisters.
+/// Defining this trait allows dependency injection of different agent implementations,
+/// such as a mock agent for testing purposes.
 pub trait AbstractAgent: Send + Sync {
     type Error: Display + Send + Error + 'static;
 

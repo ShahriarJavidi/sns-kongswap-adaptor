@@ -15,6 +15,10 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         format!("{}_{}", asset_0.symbol(), asset_1.symbol())
     }
 
+    /// When adding a new token to KongSwap, if the token already exists,
+    /// the canister returns an error. This function calls the canister
+    /// to add the token, and ignores the error if the token already exists.
+    /// For any other error, it returns the error.
     pub async fn maybe_add_token(
         &mut self,
         context: &mut OperationContext,
@@ -49,6 +53,9 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         }
     }
 
+    /// When spinning up a pool with token pair (A, B), the LP token is named "A_B".
+    /// This function queries the KongSwap backend canister to get the LP token balance
+    /// for the LP token named after the two assets managed by this adaptor.
     pub async fn lp_balance(&mut self, context: &mut OperationContext) -> Nat {
         let request = UserBalancesArgs {
             principal_id: self.id.to_string(),

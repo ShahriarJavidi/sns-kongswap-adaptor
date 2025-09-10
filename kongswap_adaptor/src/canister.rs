@@ -12,8 +12,8 @@ use kongswap_adaptor::agent::AbstractAgent;
 use kongswap_adaptor::audit::OperationContext;
 use lazy_static::lazy_static;
 use sns_treasury_manager::{
-    Allowance, AuditTrail, AuditTrailRequest, Balances, BalancesRequest, DepositRequest, Error,
-    Operation, TreasuryManager, TreasuryManagerArg, TreasuryManagerResult, WithdrawRequest,
+    AuditTrail, AuditTrailRequest, Balances, BalancesRequest, DepositRequest, Error, Operation,
+    TreasuryManager, TreasuryManagerArg, TreasuryManagerResult, WithdrawRequest,
 };
 use state::KongSwapAdaptor;
 use std::{cell::RefCell, time::Duration};
@@ -90,6 +90,9 @@ fn canister_state() -> KongSwapAdaptor<CdkAgent> {
     )
 }
 
+/// Ensures that only the canister itself or its controllers can call the method.
+/// The canister itself is allowed to call the method, as it can be used
+/// in order to commit the canister state.
 fn check_access() {
     let caller = ic_cdk::api::msg_caller();
 
@@ -136,6 +139,8 @@ fn log(msg: &str) {
 }
 
 impl<A: AbstractAgent> TreasuryManager for KongSwapAdaptor<A> {
+    /// Withdraws the specified amounts of the managed assets to the specified accounts.
+    /// The state lock must be held upon calling this method.
     async fn withdraw(&mut self, request: WithdrawRequest) -> TreasuryManagerResult {
         self.check_state_lock()?;
 
@@ -174,6 +179,8 @@ impl<A: AbstractAgent> TreasuryManager for KongSwapAdaptor<A> {
         Ok(returned_amounts)
     }
 
+    /// Deposits the specified amounts of the managed assets from the specified accounts.
+    /// The state lock must be held upon calling this method.
     async fn deposit(&mut self, request: DepositRequest) -> TreasuryManagerResult {
         self.check_state_lock()?;
 
@@ -261,6 +268,7 @@ impl<A: AbstractAgent> TreasuryManager for KongSwapAdaptor<A> {
     }
 }
 
+/// Deposits the specified amounts of the managed assets from the specified accounts.
 #[update]
 async fn deposit(request: DepositRequest) -> TreasuryManagerResult {
     check_access();
@@ -272,6 +280,7 @@ async fn deposit(request: DepositRequest) -> TreasuryManagerResult {
     Ok(result)
 }
 
+/// Withdraws the specified amounts of the managed assets to the specified accounts.
 #[update]
 async fn withdraw(request: WithdrawRequest) -> TreasuryManagerResult {
     check_access();
@@ -283,11 +292,13 @@ async fn withdraw(request: WithdrawRequest) -> TreasuryManagerResult {
     Ok(result)
 }
 
+/// Returns the cached balances of the managed assets.
 #[query]
 fn balances(request: BalancesRequest) -> TreasuryManagerResult {
     canister_state().balances(request)
 }
 
+/// Returns the audit trail of operations.
 #[query]
 fn audit_trail(request: AuditTrailRequest) -> AuditTrail {
     canister_state().audit_trail(request)
@@ -314,57 +325,19 @@ async fn run_periodic_tasks() {
     kong_adaptor.refresh_balances().await;
 }
 
+// @todo init_prodic_tasks is currently disabled. Enable it once
+// we make the first deposit.
 fn init_periodic_tasks() {
     let _new_timer_id = ic_cdk_timers::set_timer_interval(RUN_PERIODIC_TASKS_INTERVAL, || {
         ic_cdk::futures::spawn(run_periodic_tasks())
     });
 }
 
-async fn init_async(allowance_0: Allowance, allowance_1: Allowance) {
-    log("init_async.");
-
-    let request = DepositRequest {
-        allowances: vec![allowance_0, allowance_1],
-    };
-
-    let call_result = ic_cdk::call::Call::unbounded_wait(ic_cdk::api::canister_self(), "deposit")
-        .with_arg(request)
-        .await;
-
-    let call_response = match call_result {
-        Ok(result) => result,
-        Err(call_failed) => {
-            let error_message = format!(
-                "Self-call failed in async initialization due to: {}",
-                call_failed
-            );
-            log_err(&error_message);
-            return;
-        }
-    };
-
-    let result: TreasuryManagerResult = match call_response.candid::<TreasuryManagerResult>() {
-        Ok(result) => result,
-        Err(err) => {
-            log_err(&format!("Candid error {} decoding the response", err));
-            return;
-        }
-    };
-
-    if let Err(err) = result {
-        log_err(&format!("Initial deposit failed: {:?}", err));
-        return;
-    }
-
-    // Ensure the balances are available after initialization.
-    run_periodic_tasks().await;
-
-    log("init_async completed successfully.");
-}
-
+/// When initializing the canister, we don't expect any token transfers to have happened.
+/// We soelely set up the canister state by setting the managed assets and their owners.
 #[init]
 async fn canister_init(arg: TreasuryManagerArg) {
-    log("init.");
+    log("init...");
 
     let TreasuryManagerArg::Init(init) = arg else {
         ic_cdk::trap("Expected TreasuryManagerArg::Init on canister install.");
@@ -383,15 +356,6 @@ async fn canister_init(arg: TreasuryManagerArg) {
         allowance_0.owner_account,
         allowance_1.owner_account,
     );
-
-    init_periodic_tasks();
-
-    let allowance_0 = Allowance::from(allowance_0);
-    let allowance_1 = Allowance::from(allowance_1);
-
-    ic_cdk_timers::set_timer(Duration::ZERO, || {
-        ic_cdk::futures::spawn(init_async(allowance_0, allowance_1))
-    });
 }
 
 #[pre_upgrade]
@@ -427,22 +391,3 @@ fn main() {
     candid::export_service!();
     println!("{}", candid_service());
 }
-
-// #[cfg(test)]
-// mod tests {
-//     use super::*;
-//     use candid_parser::utils::{service_equal, CandidSource};
-//
-//     #[test]
-//     fn test_implemented_interface_matches_declared_interface_exactly() {
-//         let declared_interface = include_str!("../kongswap-adaptor.did");
-//         let declared_interface = CandidSource::Text(declared_interface);
-//
-//         // candid::export_service!();
-//         let implemented_interface_str = candid_service();
-//         let implemented_interface = CandidSource::Text(&implemented_interface_str);
-//
-//         let result = service_equal(declared_interface, implemented_interface);
-//         assert!(result.is_ok(), "{:?}\n\n", result.unwrap_err());
-//     }
-// }

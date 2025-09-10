@@ -2,6 +2,10 @@ use crate::state::KongSwapAdaptor;
 use kongswap_adaptor::{agent::AbstractAgent, audit::OperationContext};
 use sns_treasury_manager::Error;
 
+/// The current version of KongSwap (as of 19.Sep.2025) does not support
+/// any dedicagted rewards mechanism.
+/// Therefore, this function is a no-op that simply returns any remaining
+/// assets to the owner accounts.
 impl<A: AbstractAgent> KongSwapAdaptor<A> {
     pub async fn issue_rewards_impl(
         &mut self,

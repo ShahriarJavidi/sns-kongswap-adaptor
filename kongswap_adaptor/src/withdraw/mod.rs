@@ -14,6 +14,9 @@ use kongswap_adaptor::{agent::AbstractAgent, audit::OperationContext};
 use sns_treasury_manager::{Error, ErrorKind};
 
 impl<A: AbstractAgent> KongSwapAdaptor<A> {
+    /// This functions first checks the current LP token balance,
+    /// and if it is greater than zero, it calls the kongswap backend
+    /// canister to withdraw all allocated tokens.
     async fn withdraw_from_dex(
         &mut self,
         context: &mut OperationContext,
@@ -117,6 +120,10 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         Ok(())
     }
 
+    /// When a withdrawal from the DEX fails, the kongswap backend
+    /// creates a claim that can be retried later. This function
+    /// checks if there are any pending claims, and if so, tries to
+    /// withdraw the tokens again.
     pub async fn retry_withdraw_from_dex(
         &mut self,
         context: &mut OperationContext,
@@ -125,6 +132,8 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
             "Calling KongSwapBackend.claims to check if a retry withdrawal is needed.".to_string();
 
         let balances_before = self.get_ledger_balances(context).await?;
+
+        // Check if there are any pending claims.
         let claims = self
             .emit_transaction(
                 context.next_operation(),
@@ -139,6 +148,7 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
 
         let mut errors = vec![];
 
+        // Try to withdraw each claim.
         for ClaimsReply {
             claim_id, symbol, ..
         } in claims

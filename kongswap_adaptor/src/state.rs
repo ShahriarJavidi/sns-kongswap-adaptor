@@ -52,6 +52,9 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         (self.time_ns)()
     }
 
+    /// Initializes the canister state with the given assets and their owner accounts.
+    /// This should only be called once, at canister initialization.
+    /// If called multiple times, it will log an error and do nothing.
     pub fn initialize(
         &self,
         asset_0: ValidatedAsset,
@@ -128,11 +131,16 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         })
     }
 
+    /// Returns the two managed assets.
+    /// The first asset is always the SNS token, and the second asset is always ICP.
+    /// This ordering is important for DEX operations.
     pub fn assets(&self) -> (ValidatedAsset, ValidatedAsset) {
         let validated_balances = self.get_cached_balances();
         (validated_balances.asset_0, validated_balances.asset_1)
     }
 
+    /// Returns the owner accounts for the two managed assets,
+    /// set at canister initialization.
     pub fn owner_accounts(&self) -> (Account, Account) {
         let validated_balances = self.get_cached_balances();
         (
@@ -141,6 +149,7 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         )
     }
 
+    /// Returns the ledger canister IDs for the two managed assets.
     pub fn ledgers(&self) -> (Principal, Principal) {
         let balances = self.get_cached_balances();
         (
@@ -149,10 +158,14 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         )
     }
 
+    /// Charges the approval fee for the given asset from the manager balance.
     pub fn charge_fee(&mut self, asset: ValidatedAsset) {
         self.with_balances_mut(|validated_balances| validated_balances.charge_approval_fee(asset));
     }
 
+    /// Returns the asset corresponding to the given ledger canister ID,
+    /// or None if the canister ID does not match either managed asset.
+    /// As this is called for valid canister IDs only, this should never return None.
     pub fn get_asset_for_ledger(&self, canister_id: &String) -> Option<ValidatedAsset> {
         let (asset_0, asset_1) = self.assets();
         if asset_0.ledger_canister_id().to_string() == *canister_id {
@@ -164,19 +177,26 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         }
     }
 
+    /// It moves the given amount of the given asset from `from` to `to` in the
+    /// corresponding balance book.
     pub fn move_asset(&mut self, asset: ValidatedAsset, amount: u64, from: Party, to: Party) {
         self.with_balances_mut(|validated_balances| {
             validated_balances.move_asset(asset, from, to, amount)
         });
     }
 
+    /// Adds the given amount to the manager balance of the given asset.
+    /// This is called when a deposit is initiated, to reflect the incoming
+    /// transfer to the manager account.
     pub fn add_manager_balance(&mut self, asset: ValidatedAsset, amount: u64) {
         self.with_balances_mut(|validated_balances| {
             validated_balances.add_manager_balance(asset, amount)
         });
     }
 
-    // Transferred amount includes the ledger fee and the recieved amount
+    /// Finds discrepancies in the balances after a transfer.
+    /// If a discrepancy is found, it is recorded in the suspense.
+    /// This is used to detect unexpected fees or abnormal behavior of the DEX.
     pub fn find_discrepency(
         &mut self,
         asset: ValidatedAsset,
@@ -204,6 +224,7 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         });
     }
 
+    /// Returns the audit trail.
     fn with_audit_trail<F, R>(&self, f: F) -> R
     where
         F: FnOnce(&StableAuditTrail) -> R,
@@ -236,6 +257,7 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         })
     }
 
+    /// Updates the transaction at the given index in the audit trail.
     pub fn set_audit_trail_transaction_result(&self, index: u64, transaction: StableTransaction) {
         self.with_audit_trail_mut(|audit_trail| {
             if index < audit_trail.len() {
@@ -250,6 +272,9 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         });
     }
 
+    /// This function finalizes the audit trail by marking the last transaction with the same
+    /// operation as finalized. If no such transaction exists, it logs an error.
+    /// If the last transaction is already finalized, it does nothing.
     pub fn finalize_audit_trail_transaction(&self, context: OperationContext) {
         let index_transaction = self.with_audit_trail(|audit_trail| {
             let num_transactions = audit_trail.len();
@@ -300,6 +325,9 @@ impl<A: AbstractAgent> KongSwapAdaptor<A> {
         self.set_audit_trail_transaction_result(index, transaction);
     }
 
+    /// It checks the balances before and after a withdrawal from the DEX,
+    /// and updates the internal state accordingly.
+    /// If there are any claim IDs returned by the DEX, it returns an error.
     fn get_remaining_lock_duration_ns(&self) -> Option<u64> {
         let now_ns = self.time_ns();
 

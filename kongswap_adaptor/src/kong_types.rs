@@ -1,3 +1,4 @@
+/// This module defines the request and response types for interacting with the KongSwapAdaptor canister.
 use candid::{CandidType, Nat};
 use kongswap_adaptor::{agent::Request, audit::serialize_reply};
 use serde::{Deserialize, Serialize};

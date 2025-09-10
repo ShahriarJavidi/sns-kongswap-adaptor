@@ -8,6 +8,11 @@
       "wasm": "target/wasm32-unknown-unknown/release/kongswap-adaptor-canister.wasm",
       "build": [
         "cargo build --target wasm32-unknown-unknown --release -p kongswap_adaptor"
+      ],
+      "metadata": [
+        {
+          "name": "candid:service"
+        }
       ]
     },
     "kong_backend": {

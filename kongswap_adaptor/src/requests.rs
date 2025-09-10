@@ -1,3 +1,4 @@
+/// Implementations of the Request trait for various request types used in the KongSwapAdaptor.
 use crate::agent::Request;
 use candid::CandidType;
 use sns_treasury_manager::{

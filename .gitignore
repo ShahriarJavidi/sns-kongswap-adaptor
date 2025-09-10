@@ -26,3 +26,6 @@ Thumbs.db
 
 # Test dependencies
 ic-artifacts
+
+# Internet Computer (dfx) build artifacts
+.dfx
