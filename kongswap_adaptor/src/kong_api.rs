@@ -6,8 +6,8 @@ use crate::{
     log_err, KongSwapAdaptor, KONG_BACKEND_CANISTER_ID,
 };
 use candid::{Nat, Principal};
+use kongswap_adaptor::treasury_manager::Error;
 use kongswap_adaptor::{agent::AbstractAgent, audit::OperationContext};
-use sns_treasury_manager::Error;
 
 impl<A: AbstractAgent> KongSwapAdaptor<A> {
     pub fn lp_token(&self) -> String {

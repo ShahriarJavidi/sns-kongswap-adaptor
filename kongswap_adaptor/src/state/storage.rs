@@ -1,7 +1,9 @@
 use candid::{CandidType, Principal};
 use ic_stable_structures::{storable::Bound, Storable};
+use kongswap_adaptor::treasury_manager::{
+    Error, Transaction, TransactionWitness, TreasuryManagerOperation,
+};
 use serde::Deserialize;
-use sns_treasury_manager::{Error, Transaction, TransactionWitness, TreasuryManagerOperation};
 use std::borrow::Cow;
 
 use crate::balances::ValidatedBalances;

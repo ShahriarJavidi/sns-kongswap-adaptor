@@ -1,8 +1,8 @@
 /// This module defines the request and response types for interacting with the KongSwapAdaptor canister.
 use candid::{CandidType, Nat};
+use kongswap_adaptor::treasury_manager::{TransactionWitness, Transfer};
 use kongswap_adaptor::{agent::Request, audit::serialize_reply};
 use serde::{Deserialize, Serialize};
-use sns_treasury_manager::{TransactionWitness, Transfer};
 
 const E8: u64 = 100_000_000; // 10^8, used for converting LP balances to decimals
 

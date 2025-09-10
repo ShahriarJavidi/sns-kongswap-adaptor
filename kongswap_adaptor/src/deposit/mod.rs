@@ -10,8 +10,8 @@ use crate::{
 };
 use candid::Nat;
 use icrc_ledger_types::{icrc1::account::Account, icrc2::approve::ApproveArgs};
+use kongswap_adaptor::treasury_manager::{Error, ErrorKind};
 use kongswap_adaptor::{agent::AbstractAgent, audit::OperationContext};
-use sns_treasury_manager::{Error, ErrorKind};
 
 const NS_IN_SECOND: u64 = 1_000_000_000;
 pub(crate) const ONE_HOUR: u64 = 60 * 60 * NS_IN_SECOND;

@@ -10,8 +10,8 @@ use crate::{
 };
 use candid::Nat;
 use icrc_ledger_types::icrc1::account::Account;
+use kongswap_adaptor::treasury_manager::{Error, ErrorKind};
 use kongswap_adaptor::{agent::AbstractAgent, audit::OperationContext};
-use sns_treasury_manager::{Error, ErrorKind};
 
 impl<A: AbstractAgent> KongSwapAdaptor<A> {
     /// This functions first checks the current LP token balance,

@@ -1,4 +1,4 @@
-use sns_treasury_manager::{AuditTrail, Operation, Step, TreasuryManagerOperation};
+use crate::treasury_manager::{AuditTrail, Operation, Step, TreasuryManagerOperation};
 
 pub const MAX_REPLY_SIZE_BYTES: usize = 1_024;
 

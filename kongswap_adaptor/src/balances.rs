@@ -10,12 +10,12 @@ use crate::{
 };
 use candid::CandidType;
 use icrc_ledger_types::{icrc::generic_metadata_value::MetadataValue, icrc1::account::Account};
+use kongswap_adaptor::treasury_manager::{Error, ErrorKind};
 use kongswap_adaptor::{
     agent::{icrc_requests::Icrc1MetadataRequest, AbstractAgent},
     audit::OperationContext,
 };
 use serde::Deserialize;
-use sns_treasury_manager::{Error, ErrorKind};
 
 #[allow(dead_code)]
 /// This enumeration indicates which entity in our eco-system,

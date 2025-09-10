@@ -1,10 +1,10 @@
 /// Implementations of the Request trait for various request types used in the KongSwapAdaptor.
 use crate::agent::Request;
-use candid::CandidType;
-use sns_treasury_manager::{
-    AuditTrail, AuditTrailRequest, BalancesRequest, DepositRequest, TreasuryManagerResult,
-    WithdrawRequest,
+use crate::treasury_manager::{
+    AuditTrail, AuditTrailRequest, BalancesRequest, DepositRequest, TransactionWitness,
+    TreasuryManagerResult, WithdrawRequest,
 };
+use candid::CandidType;
 
 impl Request for DepositRequest {
     fn method(&self) -> &'static str {
@@ -23,7 +23,7 @@ impl Request for DepositRequest {
         &self,
         _canister_id: candid::Principal,
         _response: Self::Response,
-    ) -> Result<(sns_treasury_manager::TransactionWitness, Self::Ok), String> {
+    ) -> Result<(TransactionWitness, Self::Ok), String> {
         unimplemented!()
     }
 }
@@ -45,7 +45,7 @@ impl Request for WithdrawRequest {
         &self,
         _canister_id: candid::Principal,
         _response: Self::Response,
-    ) -> Result<(sns_treasury_manager::TransactionWitness, Self::Ok), String> {
+    ) -> Result<(TransactionWitness, Self::Ok), String> {
         unimplemented!()
     }
 }
@@ -67,7 +67,7 @@ impl Request for BalancesRequest {
         &self,
         _canister_id: candid::Principal,
         _response: Self::Response,
-    ) -> Result<(sns_treasury_manager::TransactionWitness, Self::Ok), String> {
+    ) -> Result<(TransactionWitness, Self::Ok), String> {
         unimplemented!()
     }
 }
@@ -89,7 +89,7 @@ impl Request for AuditTrailRequest {
         &self,
         _canister_id: candid::Principal,
         _response: Self::Response,
-    ) -> Result<(sns_treasury_manager::TransactionWitness, Self::Ok), String> {
+    ) -> Result<(TransactionWitness, Self::Ok), String> {
         unimplemented!()
     }
 }
@@ -114,7 +114,7 @@ impl Request for CommitStateRequest {
         &self,
         _canister_id: candid::Principal,
         _response: Self::Response,
-    ) -> Result<(sns_treasury_manager::TransactionWitness, Self::Ok), String> {
+    ) -> Result<(TransactionWitness, Self::Ok), String> {
         Err("CommitStateRequest does not have a transaction witness".to_string())
     }
 }

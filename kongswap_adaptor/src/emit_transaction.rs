@@ -5,7 +5,7 @@ use crate::{
 use candid::{CandidType, Principal};
 use kongswap_adaptor::agent::{AbstractAgent, Request};
 use kongswap_adaptor::requests::CommitStateRequest;
-use sns_treasury_manager::{Error, TransactionWitness, TreasuryManagerOperation};
+use kongswap_adaptor::treasury_manager::{Error, TransactionWitness, TreasuryManagerOperation};
 use std::fmt::Debug;
 
 impl<A: AbstractAgent> KongSwapAdaptor<A> {

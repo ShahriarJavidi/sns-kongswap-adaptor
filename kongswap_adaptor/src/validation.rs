@@ -4,12 +4,12 @@ use crate::{
 };
 use candid::{CandidType, Nat, Principal};
 use icrc_ledger_types::icrc1::account::Account;
-use maplit::btreemap;
-use serde::Deserialize;
-use sns_treasury_manager::{
-    self, Allowance, Asset, Balance, BalanceBook, Balances, DepositRequest, TreasuryManagerInit,
+use kongswap_adaptor::treasury_manager::{
+    Allowance, Asset, Balance, BalanceBook, Balances, DepositRequest, TreasuryManagerInit,
     WithdrawRequest,
 };
+use maplit::btreemap;
+use serde::Deserialize;
 use std::str::FromStr;
 
 pub const MAX_SYMBOL_BYTES: usize = 10;
@@ -251,15 +251,19 @@ pub(crate) struct ValidatedWithdrawRequest {
     pub withdraw_account_1: Account,
 }
 
-pub(crate) fn account_into_icrc1_account(account: &sns_treasury_manager::Account) -> Account {
+pub(crate) fn account_into_icrc1_account(
+    account: &kongswap_adaptor::treasury_manager::Account,
+) -> Account {
     Account {
         owner: account.owner,
         subaccount: account.subaccount,
     }
 }
 
-pub(crate) fn icrc1_account_into_account(account: &Account) -> sns_treasury_manager::Account {
-    sns_treasury_manager::Account {
+pub(crate) fn icrc1_account_into_account(
+    account: &Account,
+) -> kongswap_adaptor::treasury_manager::Account {
+    kongswap_adaptor::treasury_manager::Account {
         owner: account.owner,
         subaccount: account.subaccount,
     }
@@ -548,7 +552,7 @@ impl From<ValidatedBalance> for Balance {
     fn from(value: ValidatedBalance) -> Self {
         Self {
             amount_decimals: Nat::from(value.amount_decimals),
-            account: Some(sns_treasury_manager::Account {
+            account: Some(kongswap_adaptor::treasury_manager::Account {
                 owner: value.account.owner,
                 subaccount: value.account.subaccount,
             }),

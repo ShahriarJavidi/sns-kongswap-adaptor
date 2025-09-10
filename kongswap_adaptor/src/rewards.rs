@@ -1,6 +1,5 @@
 use crate::state::KongSwapAdaptor;
-use kongswap_adaptor::{agent::AbstractAgent, audit::OperationContext};
-use sns_treasury_manager::Error;
+use kongswap_adaptor::{agent::AbstractAgent, audit::OperationContext, treasury_manager::Error};
 
 /// The current version of KongSwap (as of 19.Sep.2025) does not support
 /// any dedicagted rewards mechanism.

@@ -1,6 +1,6 @@
+use crate::treasury_manager::TransactionWitness;
 use candid::{CandidType, Principal};
 use serde::de::DeserializeOwned;
-use sns_treasury_manager::TransactionWitness;
 use std::{error::Error, fmt::Display, future::Future};
 
 pub mod ic_cdk_agent;

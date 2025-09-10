@@ -10,11 +10,11 @@ use ic_stable_structures::{Cell as StableCell, DefaultMemoryImpl, Vec as StableV
 use kongswap_adaptor::agent::ic_cdk_agent::CdkAgent;
 use kongswap_adaptor::agent::AbstractAgent;
 use kongswap_adaptor::audit::OperationContext;
-use lazy_static::lazy_static;
-use sns_treasury_manager::{
+use kongswap_adaptor::treasury_manager::{
     AuditTrail, AuditTrailRequest, Balances, BalancesRequest, DepositRequest, Error, Operation,
     TreasuryManager, TreasuryManagerArg, TreasuryManagerResult, WithdrawRequest,
 };
+use lazy_static::lazy_static;
 use state::KongSwapAdaptor;
 use std::{cell::RefCell, time::Duration};
 
