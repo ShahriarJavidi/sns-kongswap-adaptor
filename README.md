@@ -1,6 +1,11 @@
 # SNS Kongswap Adaptor
 
-A Rust CLI application demonstrating to use [SNS Kongswap Adaptor](https://github.com/ShahriarJavidi/sns-kongswap-adaptor/tree/ICP-Ninja). Please note that this forked code is slightly modified to ease the interactions. Most drastically:
+[SNS Kongswap Adaptor](https://github.com/ShahriarJavidi/sns-kongswap-adaptor/tree/ICP-Ninja) is a Rust-based canister designed to act as an adaptor between the Service Nervous System (SNS) treasury and the KongSwap decentralized exchange on the Internet Computer. Its primary function is to facilitate and automate the management of token assets (such as SNS and ICP tokens) held by a DAO treasury, enabling operations like deposits, withdrawals, balance tracking, and token swaps through KongSwap. The adaptor interacts with multiple canisters, including ledger canisters for different tokens and the KongSwap backend, to execute and audit these operations securely and transparently.
+
+The codebase is structured to ensure robust state management, transaction auditing, and error handling. It provides mechanisms to refresh ledger metadata, manage asset balances, and emit transactions with detailed logging and access control. 
+
+Please note that this forked code is slightly modified to ease the interactions. Most drastically:
+
 1. when initializing the adaptor, it doesn't expect any transfers/approvals
 2. transfer flow for deposits has changed from `ICRC-2` to `ICRC-1`
 
@@ -10,7 +15,13 @@ This is example teaches you
 1. how to build a wrapper around the kongswap adaptor
 2. how to interact with [SNS Kongswap Adaptor](https://github.com/ShahriarJavidi/sns-kongswap-adaptor/tree/ICP-Ninja).
 
-## Local Testing with setup_and_run.sh
+## Deploying from ICP Ninja
+
+When viewing this project in ICP Ninja, you can deploy it directly to the mainnet for free by clicking "Run" in the upper right corner. Open this project in ICP Ninja:
+
+[![](https://icp.ninja/assets/open.svg)](https://icp.ninja/i?g=https://github.com/ShahriarJavidi/sns-kongswap-adaptor.git)
+
+## Local Testing with demo.sh
 
 The `demo.sh` script inside the adaptor's repository provides a complete local testing environment:
 
