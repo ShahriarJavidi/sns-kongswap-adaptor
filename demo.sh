@@ -72,28 +72,8 @@ export MINTER_PRINCIPAL=$(dfx identity --identity anonymous get-principal)
 export TREASURY_SUBACCOUNT="vec{77;160;253;221;253;251;87;10;228;114;213;228;7;28;245;16;77;166;192;190;113;202;102;233;183;225;219;111;110;173;29;195}";
 
 echo "Deploying SNS Kongswap Adaptor canister..."
-dfx deploy sns_kongswap_adaptor --argument "
-  (variant {
-    Init = record {
-      assets = vec {
-        variant { 
-          Token = record {
-            ledger_fee_decimals = 10000 : nat;
-            ledger_canister_id = principal \"$SNS_LEDGER_CANISTER\";
-            symbol = \"LSNS\";
-          }
-        }; 
-        variant { 
-          Token = record {
-            ledger_fee_decimals = 10000 : nat;
-            ledger_canister_id = principal \"$ICP_LEDGER_CANISTER\";
-            symbol = \"ICP\";
-          }
-        }
-      };
-    }
-  })
-"
+dfx deploy sns_kongswap_adaptor
+
 TOKENS_TRANSFER_ACCOUNT_ID="$(dfx ledger account-id --of-canister sns_kongswap_adaptor)"
 TOKENS_TRANSFER_ACCOUNT_ID_BYTES="$(python3 -c 'print("vec{" + ";".join([str(b) for b in bytes.fromhex("'$TOKENS_TRANSFER_ACCOUNT_ID'")]) + "}")')"
 dfx canister call icp_ledger_canister transfer "(record { to=${TOKENS_TRANSFER_ACCOUNT_ID_BYTES}; amount=record { e8s=100_000 }; fee=record { e8s=10_000 }; memo=0:nat64; }, )"
