@@ -15,8 +15,8 @@ use std::str::FromStr;
 pub const MAX_SYMBOL_BYTES: usize = 10;
 
 pub(crate) struct ValidatedTreasuryManagerInit {
-    pub allowance_0: ValidatedAllowance,
-    pub allowance_1: ValidatedAllowance,
+    pub asset_0: ValidatedAsset,
+    pub asset_1: ValidatedAsset,
 }
 
 /// This function validates that the provided assets are suitable for use with the KongSwapAdaptor.
@@ -27,7 +27,7 @@ pub(crate) struct ValidatedTreasuryManagerInit {
 /// 4. The ledger_canister_id of the ICP asset is the ICP ledger canister ID.
 /// 5. The ledger_canister_id of the SNS token asset is NOT the ICP ledger canister ID.
 pub(crate) fn validate_assets(
-    mut assets: Vec<ValidatedAsset>,
+    mut assets: Vec<Asset>,
 ) -> Result<(ValidatedAsset, ValidatedAsset), String> {
     let mut problems = vec![];
 
@@ -35,11 +35,21 @@ pub(crate) fn validate_assets(
         Err(format!("Invalid assets: {}", err))
     };
 
-    let Some(asset_1) = assets.pop() else {
+    let Some(Asset::Token {
+        symbol: symbol_1,
+        ledger_canister_id: ledger_canister_id_1,
+        ledger_fee_decimals: ledger_fee_decimals_1,
+    }) = assets.pop()
+    else {
         return form_error("KongSwapAdaptor requires some assets.");
     };
 
-    let Some(asset_0) = assets.pop() else {
+    let Some(Asset::Token {
+        symbol: symbol_0,
+        ledger_canister_id: ledger_canister_id_0,
+        ledger_fee_decimals: ledger_fee_decimals_0,
+    }) = assets.pop()
+    else {
         return form_error(&format!(
             "KongSwapAdaptor requires two assets (got {}).",
             assets.len()
@@ -53,25 +63,39 @@ pub(crate) fn validate_assets(
         ));
     }
 
-    if asset_0.symbol() == "ICP" {
+    if symbol_0 == "ICP" {
         problems.push("asset_0 must NOT represent ICP tokens.".to_string());
     }
 
-    if asset_1.symbol() != "ICP" {
+    if symbol_1 != "ICP" {
         problems.push("asset_1 must represent ICP tokens.".to_string());
     }
 
-    if asset_0.ledger_canister_id() == *ICP_LEDGER_CANISTER_ID {
+    if ledger_canister_id_0 == *ICP_LEDGER_CANISTER_ID {
         problems.push("asset_0 ledger must NOT be the ICP ledger.".to_string());
     }
 
-    if asset_1.ledger_canister_id() != *ICP_LEDGER_CANISTER_ID {
+    if ledger_canister_id_1 != *ICP_LEDGER_CANISTER_ID {
         problems.push("asset_1 ledger must be the ICP ledger.".to_string());
     }
 
     if !problems.is_empty() {
         return form_error(&format!("\n  - {}", problems.join("  - \n")));
     }
+
+    let asset_0 = ValidatedAsset::try_from(Asset::Token {
+        symbol: symbol_0,
+        ledger_canister_id: ledger_canister_id_0,
+        ledger_fee_decimals: ledger_fee_decimals_0,
+    })
+    .map_err(|err| format!("Failed to validate asset_0: {}", err))?;
+
+    let asset_1 = ValidatedAsset::try_from(Asset::Token {
+        symbol: symbol_1,
+        ledger_canister_id: ledger_canister_id_1,
+        ledger_fee_decimals: ledger_fee_decimals_1,
+    })
+    .map_err(|err| format!("Failed to validate asset_1: {}", err))?;
 
     Ok((asset_0, asset_1))
 }
@@ -110,10 +134,6 @@ pub(crate) fn validate_allowances(
 
     let allowance_1 = ValidatedAllowance::try_from(allowance_1)
         .map_err(|err| format!("Failed to validate allowance_1: {}", err))?;
-
-    if let Err(err) = validate_assets(vec![allowance_0.asset, allowance_1.asset]) {
-        problems.push(err);
-    }
 
     if !problems.is_empty() {
         let problems = problems.join("  - \n");
@@ -196,15 +216,12 @@ impl TryFrom<TreasuryManagerInit> for ValidatedTreasuryManagerInit {
     type Error = String;
 
     fn try_from(init: TreasuryManagerInit) -> Result<Self, Self::Error> {
-        let TreasuryManagerInit { allowances } = init;
+        let TreasuryManagerInit { assets } = init;
 
-        let (allowance_0, allowance_1) = validate_allowances(allowances)
+        let (asset_0, asset_1) = validate_assets(assets)
             .map_err(|err| format!("Failed to validate TreasuryManagerInit: {}", err))?;
 
-        Ok(Self {
-            allowance_0,
-            allowance_1,
-        })
+        Ok(Self { asset_0, asset_1 })
     }
 }
 
@@ -545,7 +562,6 @@ impl From<ValidatedAllowance> for Allowance {
 pub struct ValidatedBalance {
     pub amount_decimals: u64,
     pub account: Account,
-    pub name: String,
 }
 
 impl From<ValidatedBalance> for Balance {
@@ -556,7 +572,7 @@ impl From<ValidatedBalance> for Balance {
                 owner: value.account.owner,
                 subaccount: value.account.subaccount,
             }),
-            name: Some(value.name.to_owned()),
+            name: None,
         }
     }
 }
@@ -593,7 +609,6 @@ impl TryFrom<Balance> for ValidatedBalance {
         Ok(Self {
             amount_decimals: amount_decimals_result.unwrap(),
             account: icrc1_account.unwrap(),
-            name: value.name.unwrap(),
         })
     }
 }

@@ -68,7 +68,7 @@ type TreasuryManagerArg = variant {
 };
 
 type TreasuryManagerInit = record {
-  allowances : vec Allowance;
+  assets : vec Asset;
 };
 
 // Part B. Update function requests

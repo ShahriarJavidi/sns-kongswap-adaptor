@@ -68,12 +68,8 @@ impl ValidatedBalances {
         timestamp_ns: u64,
         asset_0: ValidatedAsset,
         asset_1: ValidatedAsset,
-        owner_name: String,
-        owner_account_0: Account,
-        owner_account_1: Account,
-        manager_name: String,
-        manager_account_0: Account,
-        manager_account_1: Account,
+        owner_account: Account,
+        manager_account: Account,
     ) -> Self {
         let amount_decimals = 0;
         let external = 0;
@@ -85,13 +81,11 @@ impl ValidatedBalances {
         let asset_0_balance = ValidatedBalanceBook {
             treasury_owner: ValidatedBalance {
                 amount_decimals,
-                account: owner_account_0,
-                name: owner_name.clone(),
+                account: owner_account,
             },
             treasury_manager: ValidatedBalance {
                 amount_decimals,
-                account: manager_account_0,
-                name: manager_name.clone(),
+                account: manager_account,
             },
             external,
             fee_collector,
@@ -102,13 +96,11 @@ impl ValidatedBalances {
         let asset_1_balance = ValidatedBalanceBook {
             treasury_owner: ValidatedBalance {
                 amount_decimals,
-                account: owner_account_1,
-                name: owner_name,
+                account: owner_account,
             },
             treasury_manager: ValidatedBalance {
                 amount_decimals,
-                account: manager_account_1,
-                name: manager_name,
+                account: manager_account,
             },
             external,
             fee_collector,

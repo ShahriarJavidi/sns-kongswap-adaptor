@@ -343,19 +343,11 @@ async fn canister_init(arg: TreasuryManagerArg) {
         ic_cdk::trap("Expected TreasuryManagerArg::Init on canister install.");
     };
 
-    let ValidatedTreasuryManagerInit {
-        allowance_0,
-        allowance_1,
-    } = init
+    let ValidatedTreasuryManagerInit { asset_0, asset_1 } = init
         .try_into()
         .expect("Failed to validate TreasuryManagerInit.");
 
-    canister_state().initialize(
-        allowance_0.asset,
-        allowance_1.asset,
-        allowance_0.owner_account,
-        allowance_1.owner_account,
-    );
+    canister_state().initialize(asset_0, asset_1, ic_cdk::api::msg_caller());
 }
 
 #[pre_upgrade]

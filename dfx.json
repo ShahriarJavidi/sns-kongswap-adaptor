@@ -13,7 +13,8 @@
         {
           "name": "candid:service"
         }
-      ]
+      ],
+      "init_arg": "(variant { Init = record { assets = vec { variant { Token = record { ledger_fee_decimals = 10000 : nat; ledger_canister_id = principal \"lvfsa-2aaaa-aaaaq-aaeyq-cai\"; symbol = \"LSNS\"; } }; variant { Token = record { ledger_fee_decimals = 10000 : nat; ledger_canister_id = principal \"ryjl3-tyaaa-aaaaa-aaaba-cai\"; symbol = \"ICP\"; } } } };})"
     },
     "kong_backend": {
       "type": "custom",

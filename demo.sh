@@ -75,34 +75,20 @@ echo "Deploying SNS Kongswap Adaptor canister..."
 dfx deploy sns_kongswap_adaptor --argument "
   (variant {
     Init = record {
-      allowances = vec {
-        record {
-          asset = variant {
-            Token = record {
-              ledger_fee_decimals = 10_000 : nat;
-              ledger_canister_id = principal \"$SNS_LEDGER_CANISTER\";
-              symbol = \"LSNS\";
-            }
-          };
-          amount_decimals = 0 : nat;
-          owner_account = record {
-            owner = principal \"$MINTER_PRINCIPAL\";
-            subaccount = opt $TREASURY_SUBACCOUNT;
-          };
-        };
-        record {
-          asset = variant {
-            Token = record {
-              ledger_fee_decimals = 10_000 : nat;
-              ledger_canister_id = principal \"$ICP_LEDGER_CANISTER\";
-              symbol = \"ICP\";
-            }
-          };
-          amount_decimals = 0 : nat;
-          owner_account = record {
-            owner = principal \"$MINTER_PRINCIPAL\";
-            subaccount = null;
-          };
+      assets = vec {
+        variant { 
+          Token = record {
+            ledger_fee_decimals = 10000 : nat;
+            ledger_canister_id = principal \"$SNS_LEDGER_CANISTER\";
+            symbol = \"LSNS\";
+          }
+        }; 
+        variant { 
+          Token = record {
+            ledger_fee_decimals = 10000 : nat;
+            ledger_canister_id = principal \"$ICP_LEDGER_CANISTER\";
+            symbol = \"ICP\";
+          }
         }
       };
     }

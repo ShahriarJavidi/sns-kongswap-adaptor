@@ -11,7 +11,7 @@ use std::{
 
 #[derive(CandidType, Clone, Debug, Deserialize)]
 pub struct TreasuryManagerInit {
-    pub allowances: Vec<Allowance>,
+    pub assets: Vec<Asset>,
 }
 
 #[derive(CandidType, Clone, Debug, Deserialize)]
